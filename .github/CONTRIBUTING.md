@@ -38,11 +38,7 @@ Type check:
 $ uv run ty check
 ```
 
-CI runs the type check as two scoped passes instead of one — `ty check notes
-scripts`, then `ty check notebooks --ignore unresolved-import --ignore
-unresolved-attribute` — because a notebook's PEP 723 dependencies are not
-installed into the `uv sync` environment that a bare `ty check` scans, and
-that bare form reports them as unresolved imports.
+The development environment includes the packages imported by the six evaluation notebooks. Each notebook retains its PEP 723 dependencies for standalone runs.
 
 marimo's notebook-aware linter, scoped to `.py` notebooks:
 
@@ -56,11 +52,7 @@ License deny-list, scanning every notebook's PEP 723 dependencies:
 $ uv run scripts/check_licenses.py
 ```
 
-All of the above, in the order CI runs them, except the type check: `just
-check` runs a single bare `ty check` instead of CI's two scoped passes, so
-it reports the notebook PEP 723 imports above as unresolved and fails.
-CI's two-pass invocation is the authority; treat a `just check` failure at
-the type-check step as expected, not as a regression:
+Run all of the above with:
 
 ```console
 $ just check

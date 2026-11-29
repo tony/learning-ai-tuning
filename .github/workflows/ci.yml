@@ -8,6 +8,12 @@ on:
 jobs:
   checks:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.13", "3.15"]
+    env:
+      UV_PYTHON: ${{ matrix.python }}
     steps:
       - uses: actions/checkout@v7
 
@@ -16,7 +22,7 @@ jobs:
           enable-cache: true
 
       - name: Install dev tooling
-        run: uv sync
+        run: uv sync --frozen
 
       - name: Lint
         run: uv run ruff check .
@@ -25,11 +31,7 @@ jobs:
         run: uv run ruff format --check .
 
       - name: Type check
-        run: uv run ty check notes scripts
-
-      # ty ignores `[tool.ty]` rules for PEP 723 scripts.
-      - name: Type check notebooks
-        run: uv run ty check notebooks --ignore import-not-found --ignore missing-attribute
+        run: uv run --no-sync ty check --python-version "$UV_PYTHON"
 
       # marimo's notebook-aware linter. Scoped to .py notebooks only:
       # `marimo check` treats prose .md files as markdown notebooks.

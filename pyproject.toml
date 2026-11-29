@@ -15,7 +15,11 @@ dev = [
   "marimo",
   ### Lint ###
   "ruff>=0.17.3",
-  "ty",
+  "ty==0.0.113",
+  # PEP 723 dependencies used by the six evaluation notebooks during static checks.
+  "duckdb",
+  "scikit-learn",
+  "tantivy",
 ]
 
 [tool.ruff]
@@ -27,6 +31,7 @@ line-length = 100
 # set, and an explicit `select` would replace it rather than extend it.
 # `extend-select` layers this project's additional linters on top.
 extend-select = [
+  "ANN", # function annotations
   "E", # pycodestyle
   "F", # pyflakes
   "I", # isort
@@ -64,5 +69,15 @@ convention = "numpy"
 [tool.ty.src]
 include = ["notebooks", "notes", "scripts"]
 
-# ty ignores `[tool.ty]` rules for PEP 723 scripts; the notebook ignores are
-# passed in the workflow instead.
+[tool.uv.exclude-newer-package]
+ty = false
+
+[tool.ty.environment]
+python = ".venv"
+python-version = "3.13"
+
+[tool.ty.rules]
+dynamic-function-decorator-return = "error"
+missing-type-argument = "error"
+possibly-unresolved-reference = "error"
+unsound-return = "error"
