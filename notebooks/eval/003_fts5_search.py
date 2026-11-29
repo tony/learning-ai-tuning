@@ -70,7 +70,7 @@ def make_text_runs() -> list[tuple[int, str, str, str]]:
 
 @app.cell
 def _():
-    fts = sqlite3.connect(":memory:")
+    fts: sqlite3.Connection = sqlite3.connect(":memory:")
     fts.executescript(
         """
         CREATE TABLE runs (
@@ -111,7 +111,7 @@ def _():
 
 
 @app.cell
-def _(fts):
+def _(fts: sqlite3.Connection):
     _n = fts.execute("SELECT count(*) FROM runs").fetchone()[0]
     _errs = fts.execute("SELECT count(*) FROM runs WHERE error != ''").fetchone()[0]
     mo.hstack(
@@ -140,13 +140,13 @@ def _():
 
 @app.cell
 def _():
-    query = mo.ui.text(value="cuda memory", label="MATCH query", full_width=True)
+    query: mo.ui.text = mo.ui.text(value="cuda memory", label="MATCH query", full_width=True)
     query
     return (query,)
 
 
 @app.cell
-def _(fts, query):
+def _(fts: sqlite3.Connection, query: mo.ui.text):
     _sql = """
         SELECT r.run_id, r.ts,
                round(bm25(runs_fts, 1.0, 2.0), 3) AS score,
@@ -214,7 +214,7 @@ def _():
 
 
 @app.cell
-def _(fts):
+def _(fts: sqlite3.Connection):
     _shadows = fts.execute(
         "SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'runs_fts_%' ORDER BY name"
     ).fetchall()
@@ -235,7 +235,7 @@ def _(fts):
 
 
 @app.cell
-def test_fts_ranking(fts):
+def test_fts_ranking(fts: sqlite3.Connection):
     # The distinctive failure text must be findable and ranked first.
     _top = fts.execute(
         """

@@ -55,7 +55,7 @@ def _():
 @app.function
 def tokenize(text: str) -> list[str]:
     """Lowercase word tokenizer — the same shape FTS5's unicode61 produces here."""
-    return re.findall(r"[a-z0-9]+", text.lower())
+    return [match.group() for match in re.finditer(r"[a-z0-9]+", text.lower())]
 
 
 @app.class_definition
@@ -118,7 +118,7 @@ def make_docs() -> dict[int, str]:
 
 
 @app.cell(hide_code=True)
-def _(mo):
+def _():
     mo.md(r"""
     ## Tune k1 and b live
     """)
@@ -127,22 +127,22 @@ def _(mo):
 
 @app.cell
 def _():
-    k1 = mo.ui.slider(0.5, 2.0, step=0.1, value=1.2, label="k1 (tf saturation)")
-    b = mo.ui.slider(0.0, 1.0, step=0.05, value=0.75, label="b (length penalty)")
+    k1: mo.ui.slider = mo.ui.slider(0.5, 2.0, step=0.1, value=1.2, label="k1 (tf saturation)")
+    b: mo.ui.slider = mo.ui.slider(0.0, 1.0, step=0.05, value=0.75, label="b (length penalty)")
     mo.hstack([k1, b], gap=2, justify="start")
     return b, k1
 
 
 @app.cell
-def _(b, k1):
-    index = TinyIndex(k1=k1.value, b=b.value)
+def _(b: mo.ui.slider, k1: mo.ui.slider):
+    index: TinyIndex = TinyIndex(k1=k1.value, b=b.value)
     for _doc_id, _text in make_docs().items():
         index.add(_doc_id, _text)
     return (index,)
 
 
 @app.cell(hide_code=True)
-def _(mo):
+def _():
     mo.md(r"""
     ## The postings map
     """)
@@ -150,7 +150,7 @@ def _(mo):
 
 
 @app.cell
-def _(index):
+def _(index: TinyIndex):
     mo.vstack(
         [
             mo.md(
@@ -174,13 +174,13 @@ def _(index):
 
 @app.cell
 def _():
-    scratch_query = mo.ui.text(value="memory sweep", label="query", full_width=True)
+    scratch_query: mo.ui.text = mo.ui.text(value="memory sweep", label="query", full_width=True)
     scratch_query
     return (scratch_query,)
 
 
 @app.cell
-def _(index, scratch_query):
+def _(index: TinyIndex, scratch_query: mo.ui.text):
     _docs = make_docs()
     _rows = [
         {"doc": d, "bm25": round(s, 4), "text": _docs[d]}
@@ -207,14 +207,14 @@ def _():
 
 @app.cell
 def _():
-    fts_conn = sqlite3.connect(":memory:")
+    fts_conn: sqlite3.Connection = sqlite3.connect(":memory:")
     fts_conn.execute("CREATE VIRTUAL TABLE docs USING fts5(body)")
     fts_conn.executemany("INSERT INTO docs(rowid, body) VALUES (?, ?)", list(make_docs().items()))
     return (fts_conn,)
 
 
 @app.cell
-def _(fts_conn, index, scratch_query):
+def _(fts_conn: sqlite3.Connection, index: TinyIndex, scratch_query: mo.ui.text):
     _docs = make_docs()
     _scratch = [
         {"rank": i + 1, "doc": d, "engine": "TinyIndex"}
@@ -276,7 +276,7 @@ def _():
 
 
 @app.cell
-def test_scratch_vs_fts5(fts_conn, index):
+def test_scratch_vs_fts5(fts_conn: sqlite3.Connection, index: TinyIndex):
     # Both engines agree on the obvious winner for a two-term query.
     _scratch_top = index.search("cuda memory", k=1)[0][0]
     _fts_top = fts_conn.execute(

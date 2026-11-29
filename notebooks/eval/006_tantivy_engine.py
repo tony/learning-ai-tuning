@@ -75,18 +75,18 @@ def _():
     _builder.add_text_field("body", stored=True)
     schema = _builder.build()
 
-    index = tantivy.Index(schema)  # RAM directory — no files
+    index: tantivy.Index = tantivy.Index(schema)  # RAM directory — no files
     _writer = index.writer()
     for _doc_id, _text in make_docs().items():
         _writer.add_document(tantivy.Document(doc_id=_doc_id, body=_text))
     _writer.commit()  # writes land as an immutable segment
     index.reload()
-    searcher = index.searcher()
+    searcher: tantivy.Searcher = index.searcher()
     return index, searcher
 
 
 @app.cell
-def _(searcher):
+def _(searcher: tantivy.Searcher):
     mo.hstack(
         [
             mo.stat(value=searcher.num_docs, label="docs indexed", bordered=True),
@@ -104,7 +104,7 @@ def _(searcher):
 
 
 @app.cell(hide_code=True)
-def _(mo):
+def _():
     mo.md(r"""
     ## Query the engine
     """)
@@ -113,7 +113,7 @@ def _(mo):
 
 @app.cell
 def _():
-    engine_query = mo.ui.text(
+    engine_query: mo.ui.text = mo.ui.text(
         value="cuda memory", label='query (try: "out of memory" as a phrase)', full_width=True
     )
     engine_query
@@ -121,7 +121,7 @@ def _():
 
 
 @app.cell
-def _(engine_query, index, searcher):
+def _(engine_query: mo.ui.text, index: tantivy.Index, searcher: tantivy.Searcher):
     _docs = make_docs()
     try:
         _query = index.parse_query(engine_query.value, ["body"])
@@ -155,11 +155,11 @@ def _():
 
 
 @app.cell
-def _(index, searcher):
-    def _top(query_text: str) -> list[dict[str, object]]:
+def _(index: tantivy.Index, searcher: tantivy.Searcher):
+    def _top(query_text: str) -> list[dict[str, float | int]]:
         _q = index.parse_query(query_text, ["body"])
         return [
-            {"score": round(s, 3), "doc": searcher.doc(a)["doc_id"][0]}
+            {"score": round(float(s), 3), "doc": int(searcher.doc(a)["doc_id"][0])}
             for s, a in searcher.search(_q, 3).hits
         ]
 
@@ -209,7 +209,7 @@ def _():
 
 
 @app.cell
-def test_tantivy_agrees(index, searcher):
+def test_tantivy_agrees(index: tantivy.Index, searcher: tantivy.Searcher):
     # Same winner as 005's TinyIndex and 003's FTS5 for the canonical query.
     _q = index.parse_query("cuda memory", ["body"])
     _top_doc = searcher.doc(searcher.search(_q, 1).hits[0][1])["doc_id"][0]
