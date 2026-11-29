@@ -156,10 +156,10 @@ def _() -> None:
 
 @app.cell
 def _(index: tantivy.Index, searcher: tantivy.Searcher) -> None:
-    def _top(query_text: str) -> list[dict[str, object]]:
+    def _top(query_text: str) -> list[dict[str, float | int]]:
         _q = index.parse_query(query_text, ["body"])
         return [
-            {"score": round(s, 3), "doc": searcher.doc(a)["doc_id"][0]}
+            {"score": round(float(s), 3), "doc": int(searcher.doc(a)["doc_id"][0])}
             for s, a in searcher.search(_q, 3).hits
         ]
 
