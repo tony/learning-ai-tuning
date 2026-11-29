@@ -24,7 +24,7 @@ with app.setup:
 
 
 @app.cell(hide_code=True)
-def _() -> None:
+def _():
     mo.md(r"""
     # The analytics lens: DuckDB over the same run records
 
@@ -40,7 +40,7 @@ def _() -> None:
 
 
 @app.cell(hide_code=True)
-def _() -> None:
+def _():
     mo.md(r"""
     ## Source reading
 
@@ -80,16 +80,16 @@ def make_analytics_runs(n: int = 200) -> list[str]:
 
 
 @app.cell
-def _() -> tuple[duckdb.DuckDBPyConnection, Path]:
+def _():
     # DuckDB reads files; stage the archive as a real JSONL file.
-    jsonl_path = Path(tempfile.mkstemp(suffix=".jsonl")[1])
+    jsonl_path: Path = Path(tempfile.mkstemp(suffix=".jsonl")[1])
     jsonl_path.write_text("\n".join(make_analytics_runs()) + "\n", encoding="utf-8")
-    con = duckdb.connect()
+    con: duckdb.DuckDBPyConnection = duckdb.connect()
     return con, jsonl_path
 
 
 @app.cell(hide_code=True)
-def _() -> None:
+def _():
     mo.md(r"""
     ## Schema inference across shapes
     """)
@@ -97,7 +97,7 @@ def _() -> None:
 
 
 @app.cell
-def _(con: duckdb.DuckDBPyConnection, jsonl_path: Path) -> None:
+def _(con: duckdb.DuckDBPyConnection, jsonl_path: Path):
     schema = con.sql(f"DESCRIBE SELECT * FROM read_json_auto('{jsonl_path}')")
     mo.vstack(
         [
@@ -116,7 +116,7 @@ def _(con: duckdb.DuckDBPyConnection, jsonl_path: Path) -> None:
 
 
 @app.cell(hide_code=True)
-def _() -> None:
+def _():
     mo.md(r"""
     ## The ablation grid
     """)
@@ -124,7 +124,7 @@ def _() -> None:
 
 
 @app.cell
-def _(con: duckdb.DuckDBPyConnection, jsonl_path: Path) -> None:
+def _(con: duckdb.DuckDBPyConnection, jsonl_path: Path):
     ablation = con.sql(
         f"""
         SELECT config.schedule                       AS schedule,
@@ -151,7 +151,7 @@ def _(con: duckdb.DuckDBPyConnection, jsonl_path: Path) -> None:
 
 
 @app.cell(hide_code=True)
-def _() -> None:
+def _():
     mo.md(r"""
     ## Window functions
     """)
@@ -159,7 +159,7 @@ def _() -> None:
 
 
 @app.cell
-def _(con: duckdb.DuckDBPyConnection, jsonl_path: Path) -> None:
+def _(con: duckdb.DuckDBPyConnection, jsonl_path: Path):
     _trend = con.sql(
         f"""
         SELECT ts,
@@ -190,7 +190,7 @@ def _(con: duckdb.DuckDBPyConnection, jsonl_path: Path) -> None:
 
 
 @app.cell(hide_code=True)
-def _() -> None:
+def _():
     mo.accordion(
         {
             "Row store vs column store — when each wins": mo.md(
@@ -229,7 +229,7 @@ def _() -> None:
 
 
 @app.cell
-def test_analytics_lens(con: duckdb.DuckDBPyConnection, jsonl_path: Path) -> None:
+def test_analytics_lens(con: duckdb.DuckDBPyConnection, jsonl_path: Path):
     # Schema inference unified the shapes: warmup exists as a nullable field.
     _cols = {
         row[0]
@@ -252,7 +252,7 @@ def test_analytics_lens(con: duckdb.DuckDBPyConnection, jsonl_path: Path) -> Non
 
 
 @app.cell(hide_code=True)
-def _() -> None:
+def _():
     mo.md(r"""
     ## Where this goes next
 

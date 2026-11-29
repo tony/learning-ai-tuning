@@ -38,6 +38,12 @@ Type check:
 $ uv run ty check
 ```
 
+The signature check runs Ruff’s annotation rules on authored functions, including helpers inside notebook cells. Marimo regenerates the cell wrapper signatures when the editor saves.
+
+```console
+$ uv run python scripts/check_annotations.py
+```
+
 The development environment includes the packages imported by the six evaluation notebooks. Each notebook retains its PEP 723 dependencies for standalone runs.
 
 marimo's notebook-aware linter, scoped to `.py` notebooks:

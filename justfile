@@ -58,6 +58,7 @@ new track topic:
 [group('quality')]
 check:
     uv run ruff check .
+    uv run python scripts/check_annotations.py
     uv run ruff format --check .
     uv run ty check
     uv run marimo check --strict notebooks/
