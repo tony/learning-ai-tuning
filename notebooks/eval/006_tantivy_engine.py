@@ -20,7 +20,7 @@ with app.setup:
 
 
 @app.cell(hide_code=True)
-def _():
+def _() -> None:
     mo.md(r"""
     # The production end of the spectrum: tantivy
 
@@ -35,7 +35,7 @@ def _():
 
 
 @app.cell(hide_code=True)
-def _():
+def _() -> None:
     mo.md(r"""
     ## Source reading
 
@@ -68,7 +68,7 @@ def make_docs() -> dict[int, str]:
 
 
 @app.cell
-def _():
+def _() -> tuple[tantivy.Index, tantivy.Searcher]:
     # Typed schema: fields declare up front how they're indexed and stored.
     _builder = tantivy.SchemaBuilder()
     _builder.add_integer_field("doc_id", stored=True, indexed=True)
@@ -86,7 +86,7 @@ def _():
 
 
 @app.cell
-def _(searcher):
+def _(searcher: tantivy.Searcher) -> None:
     mo.hstack(
         [
             mo.stat(value=searcher.num_docs, label="docs indexed", bordered=True),
@@ -104,7 +104,7 @@ def _(searcher):
 
 
 @app.cell(hide_code=True)
-def _(mo):
+def _() -> None:
     mo.md(r"""
     ## Query the engine
     """)
@@ -112,7 +112,7 @@ def _(mo):
 
 
 @app.cell
-def _():
+def _() -> tuple[mo.ui.text]:
     engine_query = mo.ui.text(
         value="cuda memory", label='query (try: "out of memory" as a phrase)', full_width=True
     )
@@ -121,7 +121,7 @@ def _():
 
 
 @app.cell
-def _(engine_query, index, searcher):
+def _(engine_query: mo.ui.text, index: tantivy.Index, searcher: tantivy.Searcher) -> None:
     _docs = make_docs()
     try:
         _query = index.parse_query(engine_query.value, ["body"])
@@ -143,7 +143,7 @@ def _(engine_query, index, searcher):
 
 
 @app.cell(hide_code=True)
-def _():
+def _() -> None:
     mo.md(r"""
     ## Phrase vs bag-of-words
 
@@ -155,7 +155,7 @@ def _():
 
 
 @app.cell
-def _(index, searcher):
+def _(index: tantivy.Index, searcher: tantivy.Searcher) -> None:
     def _top(query_text: str) -> list[dict[str, object]]:
         _q = index.parse_query(query_text, ["body"])
         return [
@@ -179,7 +179,7 @@ def _(index, searcher):
 
 
 @app.cell(hide_code=True)
-def _():
+def _() -> None:
     mo.accordion(
         {
             "When to graduate from FTS5 to tantivy": mo.md(
@@ -209,7 +209,7 @@ def _():
 
 
 @app.cell
-def test_tantivy_agrees(index, searcher):
+def test_tantivy_agrees(index: tantivy.Index, searcher: tantivy.Searcher) -> None:
     # Same winner as 005's TinyIndex and 003's FTS5 for the canonical query.
     _q = index.parse_query("cuda memory", ["body"])
     _top_doc = searcher.doc(searcher.search(_q, 1).hits[0][1])["doc_id"][0]
@@ -222,7 +222,7 @@ def test_tantivy_agrees(index, searcher):
 
 
 @app.cell(hide_code=True)
-def _():
+def _() -> None:
     mo.md(r"""
     ## Series complete
 

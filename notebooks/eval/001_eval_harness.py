@@ -23,7 +23,7 @@ with app.setup:
 
 
 @app.cell(hide_code=True)
-def _():
+def _() -> None:
     mo.md(r"""
     # evals: D1 — you can't tune what you can't measure
 
@@ -37,7 +37,7 @@ def _():
 
 
 @app.cell(hide_code=True)
-def _():
+def _() -> None:
     mo.md(r"""
     ## Source reading
 
@@ -61,7 +61,7 @@ def stub_sentiment_model(text: str) -> str:
 
 
 @app.cell(hide_code=True)
-def _(mo):
+def _() -> None:
     mo.md(r"""
     ## The eval set and the stub model
     """)
@@ -69,7 +69,7 @@ def _(mo):
 
 
 @app.cell
-def _():
+def _() -> tuple[list[tuple[str, str]], list[str], list[str]]:
     eval_set = [
         ("I love this library", "pos"),
         ("What a wonderful API", "pos"),
@@ -90,7 +90,7 @@ def _():
 
 
 @app.cell(hide_code=True)
-def _(mo):
+def _() -> None:
     mo.md(r"""
     ## Metrics
     """)
@@ -98,7 +98,7 @@ def _(mo):
 
 
 @app.cell
-def _(golds, preds):
+def _(golds: list[str], preds: list[str]) -> tuple[float, float]:
     accuracy = float(accuracy_score(golds, preds))
     macro_f1 = float(f1_score(golds, preds, average="macro"))
     mo.hstack(
@@ -113,7 +113,7 @@ def _(golds, preds):
 
 
 @app.cell
-def _(eval_set, golds, preds):
+def _(eval_set: list[tuple[str, str]], golds: list[str], preds: list[str]) -> None:
     _cm = confusion_matrix(golds, preds, labels=["pos", "neg"])
     mo.vstack(
         [
@@ -154,7 +154,7 @@ def gate_passes(accuracy: float, macro_f1: float) -> bool:
 
 
 @app.cell
-def test_regression_gate(golds, preds):
+def test_regression_gate(golds: list[str], preds: list[str]) -> None:
     # Runs under pytest AND in every headless smoke-run — the notebook self-tests.
     assert gate_passes(
         float(accuracy_score(golds, preds)),
@@ -164,7 +164,7 @@ def test_regression_gate(golds, preds):
 
 
 @app.cell(hide_code=True)
-def _(mo):
+def _() -> None:
     mo.md(r"""
     ## The regression gate, explored
     """)
@@ -172,14 +172,14 @@ def _(mo):
 
 
 @app.cell
-def _():
+def _() -> tuple[mo.ui.slider]:
     min_accuracy = mo.ui.slider(0.5, 1.0, step=0.05, value=0.8, label="explore: min accuracy")
     min_accuracy
     return (min_accuracy,)
 
 
 @app.cell
-def _(accuracy, min_accuracy):
+def _(accuracy: float, min_accuracy: mo.ui.slider) -> None:
     _verdict = accuracy >= min_accuracy.value
     mo.callout(
         mo.md(
@@ -193,7 +193,7 @@ def _(accuracy, min_accuracy):
 
 
 @app.cell(hide_code=True)
-def _(mo):
+def _() -> None:
     mo.md(r"""
     ## Experiment log
     """)
@@ -201,14 +201,14 @@ def _(mo):
 
 
 @app.cell
-def _():
+def _() -> tuple[mo.ui.run_button]:
     log_button = mo.ui.run_button(label="Append this run to the experiment log")
     log_button
     return (log_button,)
 
 
 @app.cell
-def _(accuracy, log_button, macro_f1):
+def _(accuracy: float, log_button: mo.ui.run_button, macro_f1: float) -> None:
     mo.stop(not log_button.value, mo.md("👆 *Click to append a JSONL record of this run.*"))
     _log_dir = (mo.notebook_dir() or Path.cwd()) / "__marimo__"
     _log_dir.mkdir(exist_ok=True)
@@ -229,7 +229,7 @@ def _(accuracy, log_button, macro_f1):
 
 
 @app.cell(hide_code=True)
-def _():
+def _() -> None:
     mo.md(r"""
     ## Where this goes next
 

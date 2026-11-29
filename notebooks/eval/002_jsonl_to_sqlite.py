@@ -22,7 +22,7 @@ with app.setup:
 
 
 @app.cell(hide_code=True)
-def _():
+def _() -> None:
     mo.md(r"""
     # The run store: JSONL → SQLite, instant lookups no matter the shape
 
@@ -37,7 +37,7 @@ def _():
 
 
 @app.cell(hide_code=True)
-def _():
+def _() -> None:
     mo.md(r"""
     ## Source reading
 
@@ -89,7 +89,7 @@ def make_runs(n: int = 60) -> list[str]:
 
 
 @app.cell(hide_code=True)
-def _():
+def _() -> None:
     mo.mermaid(
         """
     erDiagram
@@ -108,7 +108,7 @@ def _():
 
 
 @app.cell(hide_code=True)
-def _(mo):
+def _() -> None:
     mo.md(r"""
     ## The naive baseline
     """)
@@ -116,7 +116,7 @@ def _(mo):
 
 
 @app.cell
-def _():
+def _() -> tuple[sqlite3.Connection]:
     # Naive store: same data, no generated columns, no indexes — the baseline.
     conn_naive = sqlite3.connect(":memory:")
     conn_naive.execute("CREATE TABLE runs (payload TEXT NOT NULL)")
@@ -125,7 +125,7 @@ def _():
 
 
 @app.cell(hide_code=True)
-def _(mo):
+def _() -> None:
     mo.md(r"""
     ## The hybrid schema
     """)
@@ -133,7 +133,7 @@ def _(mo):
 
 
 @app.cell
-def _():
+def _() -> tuple[sqlite3.Connection, int]:
     # Hybrid store. coalesce() across json paths is the shape-normalizer:
     # flat records keep accuracy at $.accuracy, nested ones at $.metrics.accuracy.
     conn = sqlite3.connect(":memory:")
@@ -166,11 +166,12 @@ def _():
         [(r, hashlib.sha256(r.encode()).hexdigest()) for r in make_runs()],
     )
     n_runs = conn.execute("SELECT count(*) FROM runs").fetchone()[0]
+    assert isinstance(n_runs, int)
     return conn, n_runs
 
 
 @app.cell
-def _(conn, n_runs):
+def _(conn: sqlite3.Connection, n_runs: int) -> None:
     _n_indexed = conn.execute("SELECT count(*) FROM runs WHERE accuracy IS NOT NULL").fetchone()[0]
     mo.hstack(
         [
@@ -184,7 +185,7 @@ def _(conn, n_runs):
 
 
 @app.cell(hide_code=True)
-def _():
+def _() -> None:
     mo.md(r"""
     ## The payoff: `SCAN` → `SEARCH`
 
@@ -196,9 +197,9 @@ def _():
 
 
 @app.cell
-def _(conn, conn_naive):
+def _(conn: sqlite3.Connection, conn_naive: sqlite3.Connection) -> None:
     def _plan(c: sqlite3.Connection, sql: str) -> str:
-        return "\n".join(row[3] for row in c.execute("EXPLAIN QUERY PLAN " + sql))
+        return "\n".join(str(row[3]) for row in c.execute("EXPLAIN QUERY PLAN " + sql))
 
     _naive_sql = (
         "SELECT payload FROM runs"
@@ -228,7 +229,7 @@ def _(conn, conn_naive):
 
 
 @app.cell(hide_code=True)
-def _(mo):
+def _() -> None:
     mo.md(r"""
     ## Query gallery
     """)
@@ -236,14 +237,14 @@ def _(mo):
 
 
 @app.cell
-def _():
+def _() -> tuple[mo.ui.slider]:
     min_accuracy = mo.ui.slider(0.70, 0.95, step=0.01, value=0.85, label="min accuracy")
     min_accuracy
     return (min_accuracy,)
 
 
 @app.cell
-def _(conn, min_accuracy):
+def _(conn: sqlite3.Connection, min_accuracy: mo.ui.slider) -> None:
     _rows = conn.execute(
         """
         SELECT run_id, ts, round(accuracy, 3) AS accuracy, lr
@@ -263,7 +264,7 @@ def _(conn, min_accuracy):
 
 
 @app.cell(hide_code=True)
-def _(mo):
+def _() -> None:
     mo.md(r"""
     ## Failure triage
     """)
@@ -271,7 +272,7 @@ def _(mo):
 
 
 @app.cell
-def _(conn):
+def _(conn: sqlite3.Connection) -> None:
     _failures = conn.execute(
         """
         SELECT run_id, ts, json_extract(payload, '$.error') AS error
@@ -294,7 +295,7 @@ def _(conn):
 
 
 @app.cell(hide_code=True)
-def _():
+def _() -> None:
     mo.accordion(
         {
             "TODO(you): promote one more hot field": mo.md(
@@ -325,7 +326,7 @@ def _():
 
 
 @app.cell
-def test_run_store(conn, n_runs):
+def test_run_store(conn: sqlite3.Connection, n_runs: int) -> None:
     # Idempotent ingest: replaying the same records adds nothing.
     conn.executemany(
         """
@@ -353,7 +354,7 @@ def test_run_store(conn, n_runs):
 
 
 @app.cell(hide_code=True)
-def _():
+def _() -> None:
     mo.md(r"""
     ## Where this goes next
 

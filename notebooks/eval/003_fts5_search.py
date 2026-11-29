@@ -20,7 +20,7 @@ with app.setup:
 
 
 @app.cell(hide_code=True)
-def _():
+def _() -> None:
     mo.md(r"""
     # Full-text search over run text with FTS5
 
@@ -34,7 +34,7 @@ def _():
 
 
 @app.cell(hide_code=True)
-def _():
+def _() -> None:
     mo.md(r"""
     ## Source reading
 
@@ -69,7 +69,7 @@ def make_text_runs() -> list[tuple[int, str, str, str]]:
 
 
 @app.cell
-def _():
+def _() -> tuple[sqlite3.Connection]:
     fts = sqlite3.connect(":memory:")
     fts.executescript(
         """
@@ -111,7 +111,7 @@ def _():
 
 
 @app.cell
-def _(fts):
+def _(fts: sqlite3.Connection) -> None:
     _n = fts.execute("SELECT count(*) FROM runs").fetchone()[0]
     _errs = fts.execute("SELECT count(*) FROM runs WHERE error != ''").fetchone()[0]
     mo.hstack(
@@ -126,7 +126,7 @@ def _(fts):
 
 
 @app.cell(hide_code=True)
-def _():
+def _() -> None:
     mo.md(r"""
     ## Search it
 
@@ -139,14 +139,14 @@ def _():
 
 
 @app.cell
-def _():
+def _() -> tuple[mo.ui.text]:
     query = mo.ui.text(value="cuda memory", label="MATCH query", full_width=True)
     query
     return (query,)
 
 
 @app.cell
-def _(fts, query):
+def _(fts: sqlite3.Connection, query: mo.ui.text) -> None:
     _sql = """
         SELECT r.run_id, r.ts,
                round(bm25(runs_fts, 1.0, 2.0), 3) AS score,
@@ -178,7 +178,7 @@ def _(fts, query):
 
 
 @app.cell(hide_code=True)
-def _():
+def _() -> None:
     mo.accordion(
         {
             "Why the 2.0 weight on the error column?": mo.md(
@@ -201,7 +201,7 @@ def _():
 
 
 @app.cell(hide_code=True)
-def _():
+def _() -> None:
     mo.md(r"""
     ## Under the floorboards: shadow tables
 
@@ -214,7 +214,7 @@ def _():
 
 
 @app.cell
-def _(fts):
+def _(fts: sqlite3.Connection) -> None:
     _shadows = fts.execute(
         "SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'runs_fts_%' ORDER BY name"
     ).fetchall()
@@ -235,7 +235,7 @@ def _(fts):
 
 
 @app.cell
-def test_fts_ranking(fts):
+def test_fts_ranking(fts: sqlite3.Connection) -> None:
     # The distinctive failure text must be findable and ranked first.
     _top = fts.execute(
         """
@@ -253,7 +253,7 @@ def test_fts_ranking(fts):
 
 
 @app.cell(hide_code=True)
-def _():
+def _() -> None:
     mo.md(r"""
     ## Where this goes next
 
