@@ -15,7 +15,7 @@ dev = [
   "marimo",
   ### Lint ###
   "ruff>=0.17.3",
-  "ty==0.0.113",
+  "ty==1.2.0",
   # PEP 723 dependencies used by the six evaluation notebooks during static checks.
   "duckdb",
   "scikit-learn",
